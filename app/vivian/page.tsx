@@ -210,8 +210,12 @@ export default function VivianPage() {
           hiddenHistory: hiddenHistory.slice(-30),
         }),
       });
-      const data = await res.json();
-      setSessionMessages([...newMessages, { role: "assistant", content: data.reply }]);
+      const data = await res.json().catch(() => null);
+      const reply =
+        res.ok && data && typeof data.reply === "string"
+          ? data.reply
+          : "Vivian no está disponible por ahora. Intenta de nuevo en unos minutos 🙏";
+      setSessionMessages([...newMessages, { role: "assistant", content: reply }]);
     } catch {
       setSessionMessages([...newMessages, { role: "assistant", content: "Lo siento, hubo un error. ¿Intentamos de nuevo? 🙏" }]);
     } finally {

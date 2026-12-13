@@ -33,3 +33,9 @@ html.text-grande    { --text-scale: 1.2; }
 html.text-grande    body { zoom: 1.15; }
 html.text-muy-grande { --text-scale: 1.38; }
 html.text-muy-grande body { zoom: 1.3; }
+
+/* En pantallas chicas el zoom se limita para que el menú y los controles nunca queden fuera de pantalla */
+@media (max-width: 960px) {
+  html.text-grande body { zoom: 1.1; }
+  html.text-muy-grande body { zoom: 1.2; }
+}

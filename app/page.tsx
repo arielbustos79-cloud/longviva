@@ -262,10 +262,21 @@ export default function Home() {
 
   // Restaurar preferencia de tamaño de texto
   useEffect(() => {
-    const size = localStorage.getItem("textSize");
-    if (size === "grande") document.documentElement.classList.add("text-grande");
-    if (size === "muy-grande") document.documentElement.classList.add("text-muy-grande");
+    try {
+      const size = localStorage.getItem("textSize");
+      const root = document.documentElement;
+      if (size === "grande") root.classList.add("text-grande");
+      else if (size === "muy-grande") root.classList.add("text-muy-grande");
+      else if (size !== null && size !== "normal") localStorage.setItem("textSize", "normal"); // valor inválido → normal
+    } catch { /* almacenamiento no disponible */ }
   }, []);
+
+  function aplicarTamanoTexto(size: "normal" | "grande" | "muy-grande") {
+    const root = document.documentElement;
+    root.classList.remove("text-grande", "text-muy-grande");
+    if (size !== "normal") root.classList.add(`text-${size}`);
+    try { localStorage.setItem("textSize", size); } catch { /* ignorar */ }
+  }
 
   // Detectar sesión activa
   useEffect(() => {
@@ -414,7 +425,14 @@ export default function Home() {
           }}
         >
           <div className={s.mobileMenuInner} id="mobile-menu-panel" onClick={(e) => e.stopPropagation()}>
-            <button className={s.mobileClose} onClick={() => setMenuOpen(false)}>✕</button>
+            <div className={s.mobileMenuHeader}>
+              <div className={s.mobileTextSize} role="group" aria-label="Tamaño de texto">
+                <button className={s.a11yBtn} aria-label="Texto normal" onClick={() => aplicarTamanoTexto("normal")}>A</button>
+                <button className={s.a11yBtn} aria-label="Texto grande" onClick={() => aplicarTamanoTexto("grande")}>A+</button>
+                <button className={s.a11yBtn} aria-label="Texto muy grande" onClick={() => aplicarTamanoTexto("muy-grande")}>A++</button>
+              </div>
+              <button className={s.mobileClose} aria-label="Cerrar menú" onClick={() => setMenuOpen(false)}>✕</button>
+            </div>
             <nav style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
               <a href="/quienes-somos" className={s.mobileLink} onClick={() => setMenuOpen(false)}>Quiénes somos</a>
               <a href="#servicios" className={s.mobileLink} onClick={() => setMenuOpen(false)}>Servicios</a>
@@ -437,14 +455,6 @@ export default function Home() {
                 </>
               )}
             </nav>
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--gris2)" }}>
-              <span style={{ fontSize: 13, color: "var(--gris)", marginBottom: 10, display: "block" }}>Tamaño de texto:</span>
-              <div style={{ display: "flex", gap: 8 }}>
-                <button className={s.a11yBtn} onClick={() => { document.documentElement.classList.remove("text-grande", "text-muy-grande"); localStorage.setItem("textSize", "normal"); }}>A</button>
-                <button className={s.a11yBtn} onClick={() => { document.documentElement.classList.remove("text-muy-grande"); document.documentElement.classList.add("text-grande"); localStorage.setItem("textSize", "grande"); }}>A+</button>
-                <button className={s.a11yBtn} onClick={() => { document.documentElement.classList.remove("text-grande"); document.documentElement.classList.add("text-muy-grande"); localStorage.setItem("textSize", "muy-grande"); }}>A++</button>
-              </div>
-            </div>
           </div>
         </div>
       )}
