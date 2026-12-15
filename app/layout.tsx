@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Cormorant_Garamond } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import SwRegister from "@/app/components/SwRegister";
+import TextSizeRestore from "@/app/components/TextSizeRestore";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -48,6 +49,7 @@ export default function RootLayout({
         {children}
         <Analytics />
         <SwRegister />
+        <TextSizeRestore />
       </body>
     </html>
   );
