@@ -2,15 +2,59 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import s from "./page.module.css";
-import { TEMAS, getCursosPorTema, type TemaEducacion } from "@/lib/educacion";
+import { TEMAS, MAS_OPORTUNIDADES, getCursosPorTema, type CursoEducacion, type TemaEducacion } from "@/lib/educacion";
 
 function fechaCorta(iso: string) {
   const [y, m, d] = iso.split("-");
   return `${d}-${m}-${y}`;
 }
 
+function CursoCard({ curso }: { curso: CursoEducacion }) {
+  return (
+    <div className={s.cursoCard}>
+      <p className={s.cursoProveedor}>{curso.proveedor}</p>
+      <h2 className={s.cursoTitulo}>{curso.titulo}</h2>
+
+      {curso.requiereRegistro && (
+        <span className={s.badgeRegistro}>Gratuito · Requiere registro</span>
+      )}
+
+      {curso.aclaracion && (
+        <div className={s.cursoAclaracion}>
+          <p className={s.cursoAclaracionTexto}>💡 {curso.aclaracion}</p>
+        </div>
+      )}
+
+      <div className={s.cursoMeta}>
+        {curso.mostrarFechaVerificacion !== false ? (
+          <span className={s.cursoFechaVerificacion}>
+            Verificado gratis el {fechaCorta(curso.fechaVerificacion)}
+          </span>
+        ) : (
+          <span />
+        )}
+        <a href={curso.url} target="_blank" rel="noopener noreferrer" className={s.cursoLink}>
+          Ver curso →
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export default function EducacionPage() {
+  const router = useRouter();
+
+  // La página se abre desde el dashboard y desde la landing pública: volvemos
+  // a donde estaba la persona. Sin historial (o si llegó desde otro sitio) → "/".
+  function volver(e: React.MouseEvent) {
+    e.preventDefault();
+    const mismoSitio = document.referrer && new URL(document.referrer).origin === window.location.origin;
+    if (mismoSitio && window.history.length > 1) router.back();
+    else router.push("/");
+  }
+
   const [temaSeleccionado, setTemaSeleccionado] = useState<TemaEducacion>(TEMAS[0].id);
 
   const cursos = getCursosPorTema(temaSeleccionado);
@@ -18,7 +62,7 @@ export default function EducacionPage() {
   return (
     <div className={s.page}>
       <header className={s.header}>
-        <Link href="/dashboard" className={s.headerBack}>
+        <Link href="/" onClick={volver} className={s.headerBack}>
           ← Volver
         </Link>
         <div className={s.headerLogo}>
@@ -51,35 +95,16 @@ export default function EducacionPage() {
             Todavía no tenemos cursos verificados para este tema. Prueba con otro, o pregúntale a VIVIAN.
           </div>
         ) : (
-          cursos.map(curso => (
-            <div key={curso.url} className={s.cursoCard}>
-              <p className={s.cursoProveedor}>{curso.proveedor}</p>
-              <h2 className={s.cursoTitulo}>{curso.titulo}</h2>
+          cursos.map(curso => <CursoCard key={curso.url} curso={curso} />)
+        )}
 
-              {curso.requiereRegistro && (
-                <span className={s.badgeRegistro}>Gratuito · Requiere registro</span>
-              )}
-
-              {curso.aclaracion && (
-                <div className={s.cursoAclaracion}>
-                  <p className={s.cursoAclaracionTexto}>💡 {curso.aclaracion}</p>
-                </div>
-              )}
-
-              <div className={s.cursoMeta}>
-                {curso.mostrarFechaVerificacion !== false ? (
-                  <span className={s.cursoFechaVerificacion}>
-                    Verificado gratis el {fechaCorta(curso.fechaVerificacion)}
-                  </span>
-                ) : (
-                  <span />
-                )}
-                <a href={curso.url} target="_blank" rel="noopener noreferrer" className={s.cursoLink}>
-                  Ver curso →
-                </a>
-              </div>
-            </div>
-          ))
+        {MAS_OPORTUNIDADES.length > 0 && (
+          <section className={s.masOportunidades}>
+            <h2 className={s.masOportunidadesTitulo}>Más oportunidades</h2>
+            {MAS_OPORTUNIDADES.map(curso => (
+              <CursoCard key={curso.url} curso={curso} />
+            ))}
+          </section>
         )}
 
         <div className={s.avisoFinal}>

@@ -178,6 +178,18 @@
   white-space: nowrap;
 }
 
+.masOportunidades {
+  margin-top: 32px;
+}
+
+.masOportunidadesTitulo {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--n2);
+  margin: 0 0 16px;
+}
+
 .avisoFinal {
   background: var(--v6);
   border-radius: 16px;

@@ -290,7 +290,7 @@ export default async function AdminPage() {
               Ver <code style={{ color: "#C9973A" }}>scripts/educacion-interes-schema.sql</code> para crearla.
             </p>
           ) : (formularios ?? []).length === 0 ? (
-            <p style={{ color: "rgba(255,255,255,.4)", fontSize: 14 }}>Sin envíos aún</p>
+            <p style={{ color: "rgba(255,255,255,.4)", fontSize: 14 }}>Sin formulario activo — la tabla existe, pero /educacion todavía no tiene formulario de interés, así que no se reciben envíos.</p>
           ) : (
             <>
               {Object.keys(desglosePorCaja).length > 0 && (

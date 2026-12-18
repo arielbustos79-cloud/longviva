@@ -114,6 +114,21 @@ const CATALOGO = {
   nutricion_medlineplus:                "https://medlineplus.gov/spanish/nutritionforolderadults.html",
 };
 
+// ── Catálogo de Educación Continua (lib/educacion.ts) ─────────────────────
+// Se lee del propio archivo para tener una sola fuente de verdad. Además de
+// la URL, avisa por consola cuando una fechaVerificacion está vencida
+// (Udemy > 30 días, resto > 90 días). Esto solo prueba que la URL responda:
+// título y costo hay que confirmarlos a mano.
+import { readFileSync } from "node:fs";
+const educacionSrc = readFileSync(new URL("../lib/educacion.ts", import.meta.url), "utf8");
+const entradasEducacion = [...educacionSrc.matchAll(/proveedor:\s*"([^"]+)",\s*url:\s*"([^"]+)"[\s\S]*?fechaVerificacion:\s*"(\d{4}-\d{2}-\d{2})"/g)]
+  .map(([, proveedor, url, fecha]) => ({ proveedor, url, fecha }));
+entradasEducacion.forEach((e, i) => { CATALOGO[`educacion_${i + 1}_${e.proveedor.split(/[ —]/)[0].toLowerCase()}`] = e.url; });
+const vencidas = entradasEducacion.filter(e => {
+  const dias = (Date.now() - new Date(e.fecha).getTime()) / 86400000;
+  return dias > (e.proveedor.startsWith("Udemy") ? 30 : 90);
+});
+
 
 async function checkUrl(key, url) {
   try {
@@ -197,3 +212,9 @@ console.log(`  ⚠️  HTTP 4xx:   ${porResultado.HTTP_ERR.length}  (URL existe,
 console.log(`  ❌ DNS_FAIL:   ${porResultado.DNS_FAIL.length}  (dominio no existe — CORREGIR)`);
 console.log(`  ❓ FETCH_ERR:  ${porResultado.FETCH_ERR.length}  (error de red — revisar manualmente)`);
 console.log("=".repeat(72) + "\n");
+
+if (vencidas.length > 0) {
+  console.warn(`⚠️  Educación Continua — fechaVerificacion vencida (Udemy >30d, resto >90d): ${vencidas.length}`);
+  for (const e of vencidas) console.warn(`   ${e.fecha}  ${e.proveedor}  ${e.url}`);
+  console.warn("");
+}
